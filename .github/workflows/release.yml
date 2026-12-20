@@ -1,0 +1,74 @@
+name: Prepare file-only acceptance
+
+on:
+  push:
+    tags: ['v0.1.0']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  security:
+    if: >-
+      github.repository == 'islamu-ngo/release-acceptance' &&
+      github.event.created && !github.event.deleted &&
+      vars.ACCEPTANCE_CALLER_SHA != '' &&
+      github.workflow_sha == vars.ACCEPTANCE_CALLER_SHA &&
+      github.sha == vars.ACCEPTANCE_CALLER_SHA
+    uses: islamu-ngo/Release-Engineering/.github/workflows/_workflow-security.yml@655e2e7c11e9fe7222114fcc5147422417d0c26b
+
+  prepare:
+    name: Verify the caller tag and seal files
+    needs: security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      tag-object: ${{ steps.tag.outputs.tag-object }}
+      commit: ${{ steps.tag.outputs.commit }}
+      subjects: ${{ steps.prepare.outputs.subjects }}
+      sealed: ${{ steps.upload.outputs.artifact-id }}
+      seal-digest: ${{ steps.upload.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch the independently approved Linux x64 CLI
+        env:
+          CLI_URL: ${{ vars.RELEASE_CLI_URL }}
+        run: curl --disable --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --globoff --max-time 120 --output "$RUNNER_TEMP/cli.tar.gz" -- "$CLI_URL"
+      - id: tag
+        uses: islamu-ngo/Release-Engineering/actions/preflight-tag@655e2e7c11e9fe7222114fcc5147422417d0c26b
+        with:
+          token: ${{ github.token }}
+          cli-mode: standalone
+          cli-revision: ${{ vars.RELEASE_ENGINEERING_SHA }}
+          cli-archive: ${{ runner.temp }}/cli.tar.gz
+          cli-archive-sha256: ${{ vars.RELEASE_CLI_ARCHIVE_SHA256 }}
+          cli-sha256: ${{ vars.RELEASE_CLI_SHA256 }}
+      - name: Create a fresh empty stage
+        run: mkdir -m 700 "$RUNNER_TEMP/stage"
+      - id: prepare
+        uses: islamu-ngo/Release-Engineering/actions/prepare-and-seal@655e2e7c11e9fe7222114fcc5147422417d0c26b
+        with:
+          version: ${{ steps.tag.outputs.version }}
+          commit: ${{ steps.tag.outputs.commit }}
+          directory: ${{ runner.temp }}/stage
+          cli-mode: standalone
+          cli-revision: ${{ vars.RELEASE_ENGINEERING_SHA }}
+          cli-archive: ${{ runner.temp }}/cli.tar.gz
+          cli-archive-sha256: ${{ vars.RELEASE_CLI_ARCHIVE_SHA256 }}
+          cli-sha256: ${{ vars.RELEASE_CLI_SHA256 }}
+      - name: Retain only a file-only seal
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sealed-${{ github.run_attempt }}
+          # An unexpected inventory must fail the required path input, not skip the step.
+          path: ${{ steps.prepare.outputs.subjects == '["files"]' && steps.prepare.outputs.directory || '' }}
+          if-no-files-found: error
+          retention-days: 7

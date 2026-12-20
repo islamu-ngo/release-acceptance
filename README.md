@@ -10,6 +10,24 @@ The first input is `0.1.0`, based on the initial caller commit `d74a09ee1206c3bd
 
 **No signer is enrolled. Do not tag this branch.** Before a separately authorized exercise, have the caller owner review a public key scoped to `git` and `islamu.release-acceptance.release-checksums`. Never reuse a producer enrollment by default. Keep private keys outside both repositories and outside CI. Confirm the private repository supports the required environment reviewers, bypass restrictions and attestations. Check effective organization grants, retention and runner budget before use.
 
+## Preparation only
+
+Leave `ACCEPTANCE_CALLER_SHA` unset. The [release workflow](.github/workflows/release.yml) accepts only creation of `v0.1.0` in this repository. Both the workflow and event commits must match that independently approved caller SHA. A skipped job is not a pass. Do not spend the test tag on a rehearsal: review the complete protected workflow before authorizing a tag.
+
+Before any authorized run, record the following repository variables outside the release assets. Review who can change them. None is a credential.
+
+| Variable | Required value |
+|---|---|
+| `RELEASE_ENGINEERING_SHA` | Full producer commit pinned in both workflows |
+| `RELEASE_CLI_URL` | Approved, credential-free HTTPS URL for that producer's Linux x64 archive |
+| `RELEASE_CLI_ARCHIVE_SHA256` | Independently verified lowercase SHA-256 of the exact `.tar.gz` |
+| `RELEASE_CLI_SHA256` | Independently verified lowercase SHA-256 of its single executable `islamu-release` |
+| `ACCEPTANCE_CALLER_SHA` | Full reviewed **caller** commit, set last and cleared when the window closes |
+
+After the pinned audit succeeds, `curl` fetches the archive outside the payload and `mkdir` creates a private stage that must not already exist. These are the only launch commands. The provider verifies the CLI before use, checks the signed tag against the remote object and release state, then prepares and verifies the seal against the peeled commit. An unexpected subject list leaves the upload without its required path. Record the original run, attempt, tag object, commit, `["files"]`, artifact ID, digest and actual expiry. The requested seven days are not a guarantee. A seal is not a signature.
+
+This workflow cannot sign, attest or publish. If any check fails, keep the evidence and close the approval window. Revert unshipped changes through review, never by moving an existing tag.
+
 ## Upgrade and evidence
 
 1. Review the provider commit and compare the two policy files with its versions. Pin each provider reference to the full reviewed SHA. Independently approve the Linux x64 CLI origin, exact archive SHA-256, executable SHA-256 and producer revision. Do not use CI rehearsal payloads as releases. Reject a repack unless the new bytes are approved.
