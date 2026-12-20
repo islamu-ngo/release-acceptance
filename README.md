@@ -1,6 +1,8 @@
 # Release acceptance
 
-This private repository tests one question: can a separate ISLAMU caller consume the reviewed Release Engineering Actions and retain its own identity? It is not a product, package source, deployment target or publisher. The producer owns the test suite, tools and recovery drills.
+This public sandbox tests one question: can a separate ISLAMU caller consume the reviewed Release Engineering Actions and retain its own identity? It is not a product, package source, deployment target or publisher. The producer owns the test suite, tools and recovery drills.
+
+Use synthetic inputs only. Review commit metadata, public signer comments, logs and artifacts for disclosure before pushing. A future signing run can leave a permanent public transparency record even after the workflow artifacts expire.
 
 ## What is safe to review
 
@@ -8,7 +10,7 @@ The workflow audit pins the provider at `655e2e7c11e9fe7222114fcc5147422417d0c26
 
 The first input is `0.1.0`, based on the initial caller commit `d74a09ee1206c3bd89258f31673d8e4904d77d76`. It declares no packages, images or contract comparisons. Expect exactly the `files` subject. The input date is a fixture value, not evidence that a release occurred.
 
-**Do not tag this branch.** Follow the [sandbox signer history](eng/release/trust/rotation-history.md) for offline enrollment. Before activation, verify that no unrelated organization secrets or production cloud grants reach this caller. Require an independent environment reviewer, prevent self-review and administrator bypass, and confirm artifact attestation support for the actual repository visibility and plan. Stop if any control is unavailable. Check retention and runner budget before use.
+**Do not tag this branch.** Follow the [sandbox signer history](eng/release/trust/rotation-history.md) for offline enrollment. Before activation, verify that no unrelated organization secrets or production cloud grants reach this caller. Restrict the `release` environment to the approved tag, require an independent reviewer and disable self-review and administrator bypass. Verify the effective rules rather than assuming public visibility enables them. Check attestation support, retention and runner budget before use. Stop if any control is unavailable.
 
 ## Preparation only
 
