@@ -11,6 +11,14 @@
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/
+!/eng/release/
+/eng/release/*
+!/eng/release/release.config.yaml
+!/eng/release/policy/
+!/eng/release/inputs/
+!/eng/release/trust/
+/eng/release/trust/*
+!/eng/release/trust/allowed-signers
 [Rr]eleases/
 x64/
 x86/

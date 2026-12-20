@@ -1,0 +1,18 @@
+# Release acceptance
+
+This private repository tests one question: can a separate ISLAMU caller consume the reviewed Release Engineering Actions and retain its own identity? It is not a product, package source, deployment target or publisher. The producer owns the test suite, tools and recovery drills.
+
+## What is safe to review
+
+The workflow audit pins the provider at `655e2e7c11e9fe7222114fcc5147422417d0c26b`. Its policy checkout must be built before the caller is checked out as data. The release policy and scope registry under `eng/release/policy/` come from that same revision. The standalone CLI supplies its verified tool lock. No SDK, package feed or application build in this repository is a trust source.
+
+The first input is `0.1.0`, based on the initial caller commit `d74a09ee1206c3bd89258f31673d8e4904d77d76`. It declares no packages, images or contract comparisons. Expect exactly the `files` subject. The input date is a fixture value, not evidence that a release occurred.
+
+**No signer is enrolled. Do not tag this branch.** Before a separately authorized exercise, have the caller owner review a public key scoped to `git` and `islamu.release-acceptance.release-checksums`. Never reuse a producer enrollment by default. Keep private keys outside both repositories and outside CI. Confirm the private repository supports the required environment reviewers, bypass restrictions and attestations. Check effective organization grants, retention and runner budget before use.
+
+## Upgrade and evidence
+
+1. Review the provider commit and compare the two policy files with its versions. Pin each provider reference to the full reviewed SHA. Independently approve the Linux x64 CLI origin, exact archive SHA-256, executable SHA-256 and producer revision. Do not use CI rehearsal payloads as releases. Reject a repack unless the new bytes are approved.
+2. Verify a fresh checkout contains the release configuration, policy, trust record and versioned inputs. Use the trusted producer's `Release.Build validate` on the caller directory without executing caller build logic. Validate workflow syntax and pins. Keep `artifacts/` and all `*.nupkg` files ignored. For optional local installation, copy only the approved package to a new `artifacts/local-feed/<producer-sha>/<version>/` and use the producer's isolated `consumer-smoke` with `ISLAMU_TOOL_APPROVAL`. Compare both copies before cleanup. Never upload that folder.
+3. Keep the provider revision separate from the caller workflow revision, annotated tag object and peeled commit. Audit and preparation get read access only. A future protected signing job must run in this caller, with no release, registry or deployment writes. Obtain separate approval for signing and any public transparency record.
+4. Require the exact issuer, this repository's `release.yml` at the authorized tag, the sealed checksums and file provenance. The same proof must fail for the provider identity and a different tag. Retain the original evidence by immutable ID and digest. Stop if anything is missing or inconsistent; never recreate a tag or overwrite evidence.

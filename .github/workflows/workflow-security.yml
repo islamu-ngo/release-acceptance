@@ -1,0 +1,13 @@
+name: Workflow security
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    uses: islamu-ngo/Release-Engineering/.github/workflows/_workflow-security.yml@655e2e7c11e9fe7222114fcc5147422417d0c26b
