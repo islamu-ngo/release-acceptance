@@ -19,6 +19,7 @@
 !/eng/release/trust/
 /eng/release/trust/*
 !/eng/release/trust/allowed-signers
+!/eng/release/trust/rotation-history.md
 [Rr]eleases/
 x64/
 x86/

@@ -8,7 +8,7 @@ The workflow audit pins the provider at `655e2e7c11e9fe7222114fcc5147422417d0c26
 
 The first input is `0.1.0`, based on the initial caller commit `d74a09ee1206c3bd89258f31673d8e4904d77d76`. It declares no packages, images or contract comparisons. Expect exactly the `files` subject. The input date is a fixture value, not evidence that a release occurred.
 
-**No signer is enrolled. Do not tag this branch.** Before a separately authorized exercise, have the caller owner review a public key scoped to `git` and `islamu.release-acceptance.release-checksums`. Never reuse a producer enrollment by default. Keep private keys outside both repositories and outside CI. Confirm the private repository supports the required environment reviewers, bypass restrictions and attestations. Check effective organization grants, retention and runner budget before use.
+**Do not tag this branch.** Follow the [sandbox signer history](eng/release/trust/rotation-history.md) for offline enrollment. Before activation, verify that no unrelated organization secrets or production cloud grants reach this caller. Require an independent environment reviewer, prevent self-review and administrator bypass, and confirm artifact attestation support for the actual repository visibility and plan. Stop if any control is unavailable. Check retention and runner budget before use.
 
 ## Preparation only
 
