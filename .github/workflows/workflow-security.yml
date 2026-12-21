@@ -5,9 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   security:
+    permissions:
+      contents: read
     uses: islamu-ngo/Release-Engineering/.github/workflows/_workflow-security.yml@655e2e7c11e9fe7222114fcc5147422417d0c26b

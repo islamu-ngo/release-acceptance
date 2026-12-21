@@ -10,7 +10,19 @@ The workflow audit pins the provider at `655e2e7c11e9fe7222114fcc5147422417d0c26
 
 The first input is `0.1.0`, based on the initial caller commit `d74a09ee1206c3bd89258f31673d8e4904d77d76`. It declares no packages, images or contract comparisons. Expect exactly the `files` subject. The input date is a fixture value, not evidence that a release occurred.
 
-**Do not tag this branch.** Follow the [sandbox signer history](eng/release/trust/rotation-history.md) for offline enrollment. Before activation, verify that no unrelated organization secrets or production cloud grants reach this caller. Restrict the `release` environment to the approved tag, require an independent reviewer and disable self-review and administrator bypass. Verify the effective rules rather than assuming public visibility enables them. Check attestation support, retention and runner budget before use. Stop if any control is unavailable.
+**Do not tag this branch.** Follow the [sandbox signer history](eng/release/trust/rotation-history.md) for offline enrollment. Before activation, verify the controls below, attestation support, retention and runner budget. Public visibility alone proves none of them.
+
+## Who can approve
+
+`amirakrari` is the sole human authority for final review, merge, release approval and offline signing. Three AI reviewers independently assess architecture and .NET maintainability, security and supply chain, and testing and operational reliability. Record their findings and CI results for the reviewed revisions. Neither AI nor CI can approve a release.
+
+Require only `amirakrari` as reviewer of the `release` environment. Turn **Prevent self-review** off so the steward can approve a run they initiated. Turn **administrator bypass** off so approval cannot be skipped. Allow only the explicitly authorized tag, never a branch. Verify effective settings and retain the approval event for the run.
+
+## What stays out of release jobs
+
+Keep the organization-wide Codecov integration. This sandbox does not upload coverage. Never request or forward `CODECOV_TOKEN`, export the secrets context or use `secrets: inherit`. Review and protect workflow changes: a future workflow could request an available secret. Confirm there are no production deployment credentials, signing credentials or cloud grants. Never inspect a secret value to prove isolation.
+
+Audit and preparation each get only `contents: read`. Only a future protected caller signing job may request `id-token: write` and `attestations: write`. Stop if any grant differs from the reviewed scope.
 
 ## Preparation only
 

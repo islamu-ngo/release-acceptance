@@ -4,8 +4,7 @@ on:
   push:
     tags: ['v0.1.0']
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: release-${{ github.ref }}
@@ -13,6 +12,8 @@ concurrency:
 
 jobs:
   security:
+    permissions:
+      contents: read
     if: >-
       github.repository == 'islamu-ngo/release-acceptance' &&
       github.event.created && !github.event.deleted &&
@@ -24,6 +25,8 @@ jobs:
   prepare:
     name: Verify the caller tag and seal files
     needs: security
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
