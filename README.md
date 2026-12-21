@@ -22,9 +22,11 @@ Require only `amirakrari` as reviewer of the `release` environment. Turn **Preve
 
 Keep the organization-wide Codecov integration. This sandbox does not upload coverage. Never request or forward `CODECOV_TOKEN`, export the secrets context or use `secrets: inherit`. Review and protect workflow changes: a future workflow could request an available secret. Confirm there are no production deployment credentials, signing credentials or cloud grants. Never inspect a secret value to prove isolation.
 
-Audit and preparation each get only `contents: read`. Only a future protected caller signing job may request `id-token: write` and `attestations: write`. Stop if any grant differs from the reviewed scope.
+Audit and preparation each get only `contents: read`. Only the protected caller signing job requests `id-token: write` and `attestations: write` alongside `contents: read`. Stop if any grant differs from the reviewed scope.
 
-## Preparation only
+## Activation is separate from review
+
+Branch pushes and pull requests targeting `main` run the read-only [workflow audit](.github/workflows/workflow-security.yml). They cannot trigger the signing workflow.
 
 Leave `ACCEPTANCE_CALLER_SHA` unset. The [release workflow](.github/workflows/release.yml) accepts only creation of `v0.1.0` in this repository. Both the workflow and event commits must match that independently approved caller SHA. A skipped job is not a pass. Do not spend the test tag on a rehearsal: review the complete protected workflow before authorizing a tag.
 
@@ -40,11 +42,16 @@ Before any authorized run, record the following repository variables outside the
 
 After the pinned audit succeeds, `curl` fetches the archive outside the payload and `mkdir` creates a private stage that must not already exist. These are the only launch commands. The provider verifies the CLI before use, checks the signed tag against the remote object and release state, then prepares and verifies the seal against the peeled commit. An unexpected subject list leaves the upload without its required path. Record the original run, attempt, tag object, commit, `["files"]`, artifact ID, digest and actual expiry. The requested seven days are not a guarantee. A seal is not a signature.
 
-This workflow cannot sign, attest or publish. If any check fails, keep the evidence and close the approval window. Revert unshipped changes through review, never by moving an existing tag.
+## Protected signing
+
+Before approving the first attempt, check the exact workflow revision, signed tag object and peeled commit against the live ref. Compare the original seal ID and transport digest with the downloaded artifact and verify the file inventory. Refuse missing evidence, unexpected subjects or a moved tag. Only approve the matching job in `release` after confirming the independent pins and public disclosure scope.
+
+The signing job has no checkout or build. It downloads that run's seal by ID with digest mismatch treated as failure. The pinned Composite Action checks the caller, tag and inventory, signs and verifies `SHA256SUMS`, and requests GitHub provenance for the listed files and the checksum list itself. The workflow retains `SHA256SUMS.sigstore.json` separately as `bundle-<seal-id>` for up to seven days. Record the bundle's own artifact ID, digest, expiry and the GitHub attestation evidence. Verify before expiry; a successful upload alone does not establish acceptance.
+
+Expect issuer `https://token.actions.githubusercontent.com` and identity `https://github.com/islamu-ngo/release-acceptance/.github/workflows/release.yml@refs/tags/v0.1.0`. Reject the same proof against the provider and a different tag. This workflow does not publish releases, packages or images. If interrupted, preserve the original evidence and close the approval window. A retry cannot sign again. Never move or recreate the tag.
 
 ## Upgrade and evidence
 
 1. Review the provider commit and compare the two policy files with its versions. Pin each provider reference to the full reviewed SHA. Independently approve the Linux x64 CLI origin, exact archive SHA-256, executable SHA-256 and producer revision. Do not use CI rehearsal payloads as releases. Reject a repack unless the new bytes are approved.
 2. Verify a fresh checkout contains the release configuration, policy, trust record and versioned inputs. Use the trusted producer's `Release.Build validate` on the caller directory without executing caller build logic. Validate workflow syntax and pins. Keep `artifacts/` and all `*.nupkg` files ignored. For optional local installation, copy only the approved package to a new `artifacts/local-feed/<producer-sha>/<version>/` and use the producer's isolated `consumer-smoke` with `ISLAMU_TOOL_APPROVAL`. Compare both copies before cleanup. Never upload that folder.
-3. Keep the provider revision separate from the caller workflow revision, annotated tag object and peeled commit. Audit and preparation get read access only. A future protected signing job must run in this caller, with no release, registry or deployment writes. Obtain separate approval for signing and any public transparency record.
-4. Require the exact issuer, this repository's `release.yml` at the authorized tag, the sealed checksums and file provenance. The same proof must fail for the provider identity and a different tag. Retain the original evidence by immutable ID and digest. Stop if anything is missing or inconsistent; never recreate a tag or overwrite evidence.
+3. Keep the provider revision separate from the caller workflow revision, annotated tag object and peeled commit. Obtain separate approval for signing and any public transparency record. Revert unshipped changes through review, never by replacing evidence.

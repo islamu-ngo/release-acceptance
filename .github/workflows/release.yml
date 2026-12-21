@@ -1,4 +1,4 @@
-name: Prepare file-only acceptance
+name: File-only release acceptance
 
 on:
   push:
@@ -17,6 +17,7 @@ jobs:
     if: >-
       github.repository == 'islamu-ngo/release-acceptance' &&
       github.event.created && !github.event.deleted &&
+      github.run_attempt == '1' &&
       vars.ACCEPTANCE_CALLER_SHA != '' &&
       github.workflow_sha == vars.ACCEPTANCE_CALLER_SHA &&
       github.sha == vars.ACCEPTANCE_CALLER_SHA
@@ -73,5 +74,46 @@ jobs:
           name: sealed-${{ github.run_attempt }}
           # An unexpected inventory must fail the required path input, not skip the step.
           path: ${{ steps.prepare.outputs.subjects == '["files"]' && steps.prepare.outputs.directory || '' }}
+          if-no-files-found: error
+          retention-days: 7
+
+  sign-and-attest:
+    name: Sign checksums and attest caller files
+    needs: prepare
+    if: >-
+      github.run_attempt == '1' &&
+      github.ref == 'refs/tags/v0.1.0' &&
+      github.workflow_sha == vars.ACCEPTANCE_CALLER_SHA &&
+      needs.prepare.outputs.commit == github.sha &&
+      needs.prepare.outputs.tag-object != '' &&
+      needs.prepare.outputs.tag-object != github.sha &&
+      needs.prepare.outputs.subjects == '["files"]' &&
+      needs.prepare.outputs.sealed != '' &&
+      needs.prepare.outputs.seal-digest != ''
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # Obtain short-lived caller certificates for Cosign and provenance.
+      attestations: write # Store file provenance in this repository only.
+    steps:
+      - name: Download the original seal by ID
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.sealed || '0' }}
+          path: ${{ runner.temp }}/sealed
+          digest-mismatch: error
+      - name: Verify the inventory and sign as this caller
+        id: sign
+        uses: islamu-ngo/Release-Engineering/actions/sign-and-attest@655e2e7c11e9fe7222114fcc5147422417d0c26b
+        with:
+          directory: ${{ runner.temp }}/sealed
+          subject: files
+      - name: Retain the verified checksum bundle separately
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle-${{ needs.prepare.outputs.sealed }}
+          path: ${{ steps.sign.outputs.bundle }}
           if-no-files-found: error
           retention-days: 7
