@@ -44,11 +44,13 @@ After the pinned audit succeeds, `curl` fetches the archive outside the payload 
 
 ## Protected signing
 
-Before approving the first attempt, check the exact workflow revision, signed tag object and peeled commit against the live ref. Compare the original seal ID and transport digest with the downloaded artifact and verify the file inventory. Refuse missing evidence, unexpected subjects or a moved tag. Only approve the matching job in `release` after confirming the independent pins and public disclosure scope.
+Before creating the test tag, verify that an active rule prevents updates and deletion of `refs/tags/v0.1.0` without bypass. The environment restricts which ref can run, not whether that ref can move. Before approving the first attempt, check the exact workflow revision, signed tag object and peeled commit against the live ref. Compare the original seal ID and transport digest with the downloaded artifact and verify the file inventory. Refuse missing evidence, unexpected subjects or a moved tag. Only approve the matching job in `release` after confirming the independent pins and public disclosure scope.
 
 The signing job has no checkout or build. It downloads that run's seal by ID with digest mismatch treated as failure. The pinned Composite Action checks the caller, tag and inventory, signs and verifies `SHA256SUMS`, and requests GitHub provenance for the listed files and the checksum list itself. The workflow retains `SHA256SUMS.sigstore.json` separately as `bundle-<seal-id>` for up to seven days. Record the bundle's own artifact ID, digest, expiry and the GitHub attestation evidence. Verify before expiry; a successful upload alone does not establish acceptance.
 
-Expect issuer `https://token.actions.githubusercontent.com` and identity `https://github.com/islamu-ngo/release-acceptance/.github/workflows/release.yml@refs/tags/v0.1.0`. Reject the same proof against the provider and a different tag. This workflow does not publish releases, packages or images. If interrupted, preserve the original evidence and close the approval window. A retry cannot sign again. Never move or recreate the tag.
+Expect issuer `https://token.actions.githubusercontent.com` and identity `https://github.com/islamu-ngo/release-acceptance/.github/workflows/release.yml@refs/tags/v0.1.0`. Reject the same proof against the provider and a different tag. This workflow does not publish releases, packages or images.
+
+**If interrupted, stop.** A failed attestation or bundle upload may follow an already public signature. Close the approval window. Record the original run, attempt, approval, seal ID and digest, last completed step, available transparency and attestation records, and any missing evidence. Reconcile read-only. Mark unknown outcomes as unknown and hold acceptance without the verified bundle. Never rerun to replace evidence, sign again or recreate the tag.
 
 ## Upgrade and evidence
 
